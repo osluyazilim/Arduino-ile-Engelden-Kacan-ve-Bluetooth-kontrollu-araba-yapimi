@@ -1,0 +1,112 @@
+
+int sag_enable = 11;    
+int sag_ileri  = 10;    
+int sag_geri   = 9;     
+int sol_ileri  = 8;     
+int sol_geri   = 7;     
+int sol_enable = 6;     
+
+
+int sag_sensor   = A1;  
+int orta_sensor  = A2;  
+int sol_sensor   = A3;  
+
+
+int threshold = 500;
+
+void setup() {
+  
+  pinMode(sag_enable, OUTPUT);
+  pinMode(sag_ileri, OUTPUT);
+  pinMode(sag_geri, OUTPUT);
+  pinMode(sol_enable, OUTPUT);
+  pinMode(sol_ileri, OUTPUT);
+  pinMode(sol_geri, OUTPUT);
+
+  
+  pinMode(sag_sensor, INPUT);
+  pinMode(orta_sensor, INPUT);
+  pinMode(sol_sensor, INPUT);
+
+  
+  Serial.begin(9600);
+}
+
+void loop() {
+  
+  int sag_deger  = analogRead(sag_sensor);
+  int orta_deger = analogRead(orta_sensor);
+  int sol_deger  = analogRead(sol_sensor);
+
+  
+  bool sag  = (sag_deger  < threshold);
+  bool orta = (orta_deger < threshold);
+  bool sol  = (sol_deger  < threshold);
+
+  
+  Serial.print("Sol: "); Serial.print(sol);
+  Serial.print("  Orta: "); Serial.print(orta);
+  Serial.print("  Sag: "); Serial.println(sag);
+
+  
+  if (sol == false && orta == true && sag == false) {
+    
+    ileriGit(200);
+  } 
+  else if (sol == true && orta == false && sag == false) {
+    
+    solaDon(180);
+  } 
+  else if (sol == false && orta == false && sag == true) {
+   
+    sagaDon(180);
+  } 
+  else if (sol == true && orta == true && sag == false) {
+    
+    sagaDon(150);
+  } 
+  else if (sol == false && orta == true && sag == true) {
+    
+    solaDon(150);
+  } 
+  else {
+    // Çizgi kaybolduysa dur
+    dur();
+  }
+
+  delay(10); 
+}
+
+void ileriGit(int hiz) {
+  digitalWrite(sag_ileri, HIGH);
+  digitalWrite(sag_geri, LOW);
+  digitalWrite(sol_ileri, HIGH);
+  digitalWrite(sol_geri, LOW);
+  analogWrite(sag_enable, hiz);
+  analogWrite(sol_enable, hiz);
+}
+
+void solaDon(int hiz) {
+  digitalWrite(sag_ileri, HIGH);
+  digitalWrite(sag_geri, LOW);
+  digitalWrite(sol_ileri, LOW);
+  digitalWrite(sol_geri, HIGH);
+  analogWrite(sag_enable, hiz);
+  analogWrite(sol_enable, hiz);
+}
+
+void sagaDon(int hiz) {
+  digitalWrite(sag_ileri, LOW);
+  digitalWrite(sag_geri, HIGH);
+  digitalWrite(sol_ileri, HIGH);
+  digitalWrite(sol_geri, LOW);
+  analogWrite(sag_enable, hiz);
+  analogWrite(sol_enable, hiz);
+}
+
+void dur() {
+  digitalWrite(sag_ileri, LOW);
+  digitalWrite(sag_geri, LOW);
+  digitalWrite(sol_ileri, LOW);
+  digitalWrite(sol_geri, LOW);
+}
